@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Parents - Attendify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .page-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 30px 30px 0 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(10, 116, 218, 0.3);
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(10, 116, 218, 0.4);
+        }
+
+        .header-title h1 {
+            color: #0A74DA;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            box-shadow: 0 4px 12px rgba(10, 116, 218, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(10, 116, 218, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .logo-badge {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 150, 130, 0.3);
+        }
+
+        .logo-badge svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 40px;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .parents-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .parent-card {
+            background: #F0FBF8;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .parent-card:hover {
+            background: white;
+            border-color: #00C78C;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .parent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .parent-info {
+            flex: 1;
+        }
+
+        .parent-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0A74DA;
+            margin-bottom: 5px;
+        }
+
+        .parent-username {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .parent-email {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .parent-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-assign {
+            background: rgba(10, 116, 218, 0.2);
+            color: #0A74DA;
+        }
+
+        .btn-assign:hover {
+            background: rgba(10, 116, 218, 0.3);
+            transform: scale(1.1);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: scale(1.1);
+        }
+
+        .parent-children {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .child-tag {
+            background: linear-gradient(135deg, rgba(10, 116, 218, 0.1), rgba(0, 199, 140, 0.1));
+            border: 2px solid #0A74DA;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0A74DA;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remove-child {
+            cursor: pointer;
+            color: #dc2626;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+
+        .remove-child:hover {
+            transform: scale(1.2);
+        }
+
+        .no-children {
+            color: #999;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .parent-contact {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e2e8f0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0A74DA;
+        }
+
+        .close-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            border: none;
+            background: #f1f1f1;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-group .required {
+            color: #ef4444;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 45px;
+            padding: 0 15px;
+            color: #333;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background-color: #F0FBF8;
+            transition: all 0.3s ease;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0A74DA;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(10, 116, 218, 0.1);
+        }
+
+        .form-control.error {
+            border-color: #ef4444;
+            background-color: #fee;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #F0FBF8;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: #cbd5e0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0A74DA;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 10px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #0A74DA;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px auto;
+            }
+
+            .page-header {
+                padding: 20px;
+                border-radius: 20px 20px 0 0;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-left {
+                width: 100%;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .back-btn {
+                align-self: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .content-card {
+                padding: 25px;
+                border-radius: 0 0 20px 20px;
+            }
+
+            .parent-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .parent-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-left">
+                <a href="{% url 'eqrApp:teacher_dashboard' %}" class="back-btn" title="Back to Dashboard">
+                    ←
+                </a>
+                <div class="header-title">
+                    <h1>Manage Parent Accounts</h1>
+                    <p>Create and manage parent access to student attendance</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    ➕ Create Parent Account
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Card -->
+        <div class="content-card">
+            {% if parents %}
+            <div class="parents-grid">
+                {% for parent in parents %}
+                <div class="parent-card">
+                    <div class="parent-header">
+                        <div class="parent-info">
+                            <div class="parent-name">{{ parent.get_full_name }}</div>
+                            <div class="parent-username">👤 {{ parent.user.username }}</div>
+                            {% if parent.user.email %}
+                            <div class="parent-email">✉️ {{ parent.user.email }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="parent-actions">
+                            <button class="icon-btn btn-assign" onclick="openAssignModal({{ parent.id }})" title="Assign Student">
+                                ➕
+                            </button>
+                            <button class="icon-btn btn-delete" onclick="deleteParent({{ parent.id }}, '{{ parent.get_full_name|escapejs }}')" title="Delete Parent">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="parent-children">
+                        {% if parent.children.all %}
+                            {% for child in parent.children.all %}
+                            <div class="child-tag">
+                                {{ child.get_full_name }} ({{ child.member_id }})
+                                <span class="remove-child" onclick="removeChild({{ parent.id }}, '{{ child.member_id }}', '{{ child.get_full_name|escapejs }}')" title="Remove student">
+                                    ✕
+                                </span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="no-children">No children assigned yet</div>
+                        {% endif %}
+                    </div>
+
+                    {% if parent.contact_number or parent.address %}
+                    <div class="parent-contact">
+                        {% if parent.contact_number %}
+                        <div class="contact-item">
+                            <span>📱</span> {{ parent.contact_number }}
+                        </div>
+                        {% endif %}
+                        {% if parent.address %}
+                        <div class="contact-item">
+                            <span>🏠</span> {{ parent.address }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3>No Parent Accounts Yet</h3>
+                <p>Create your first parent account to get started</p>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    ➕ Create Parent Account
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Create Parent Modal -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Create Parent Account</div>
+                <button class="close-btn" onclick="closeCreateModal()">✕</button>
+            </div>
+            <form id="createParentForm" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Username <span class="required">*</span></label>
+                    <input type="text" name="username" class="form-control" placeholder="parent001" required maxlength="150">
+                    <span class="help-text">Letters, numbers, underscores, and hyphens only (min. 3 characters)</span>
+                </div>
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="createPassword" class="form-control" placeholder="Enter password" required minlength="6">
+                        <button type="button" class="password-toggle" onclick="togglePasswordCreate()">👁️</button>
+                    </div>
+                    <span class="help-text">Minimum 6 characters</span>
+                </div>
+                <div class="form-group">
+                    <label>First Name <span class="required">*</span></label>
+                    <input type="text" name="first_name" class="form-control" placeholder="John" required maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label>Last Name <span class="required">*</span></label>
+                    <input type="text" name="last_name" class="form-control" placeholder="Doe" required maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="parent@example.com" maxlength="254">
+                    <span class="help-text">Optional: Valid email address</span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="createSubmitBtn">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Student Modal -->
+    <div id="assignModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Assign Student to Parent</div>
+                <button class="close-btn" onclick="closeAssignModal()">✕</button>
+            </div>
+            <form id="assignStudentForm">
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" id="assignParentId">
+                <div class="form-group">
+                    <label>Select Student <span class="required">*</span></label>
+                    <select name="student_id" class="form-control" required>
+                        <option value="">-- Choose a student --</option>
+                        {% for student in all_students %}
+                        <option value="{{ student.member_id }}">
+                            {{ student.get_full_name }} ({{ student.member_id }}) - {{ student.section.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAssignModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="assignSubmitBtn">
+                        Assign Student
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // Modal Functions
+        function openCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+            document.getElementById('createParentForm').reset();
+            // Remove error classes
+            document.querySelectorAll('#createParentForm .form-control').forEach(input => {
+                input.classList.remove('error');
+            });
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+        }
+
+        function openAssignModal(parentId) {
+            document.getElementById('assignParentId').value = parentId;
+            document.getElementById('assignModal').classList.add('active');
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assignModal').classList.remove('active');
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            const createModal = document.getElementById('createModal');
+            const assignModal = document.getElementById('assignModal');
+            if (event.target === createModal) {
+                closeCreateModal();
+            }
+            if (event.target === assignModal) {
+                closeAssignModal();
+            }
+        }
+
+        // Password Toggle
+        function togglePasswordCreate() {
+            const passwordInput = document.getElementById('createPassword');
+            const toggleBtn = event.target;
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        // Input Validation - Username
+        const usernameInput = document.querySelector('#createParentForm [name="username"]');
+        if (usernameInput) {
+            usernameInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^a-zA-Z0-9_\-]/g, '');
+                this.classList.remove('error');
+            });
+        }
+
+        // Input Validation - Names
+        const nameInputs = document.querySelectorAll('#createParentForm [name="first_name"], #createParentForm [name="last_name"]');
+        nameInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                this.value = this.value.replace(/[^A-Za-zÀ-ÿ\s\-'\.]/g, '');
+                this.classList.remove('error');
+            });
+        });
+
+        // Input Validation - Email
+        const emailInput = document.querySelector('#createParentForm [name="email"]');
+        if (emailInput) {
+            emailInput.addEventListener('blur', function() {
+                const value = this.value.trim();
+                if (value) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        this.classList.add('error');
+                    } else {
+                        this.classList.remove('error');
+                    }
+                }
+            });
+
+            emailInput.addEventListener('input', function() {
+                this.classList.remove('error');
+            });
+        }
+
+        // Create Parent Account with Validation
+        document.getElementById('createParentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const username = this.querySelector('[name="username"]').value.trim();
+            const password = this.querySelector('[name="password"]').value;
+            const firstName = this.querySelector('[name="first_name"]').value.trim();
+            const lastName = this.querySelector('[name="last_name"]').value.trim();
+            const email = this.querySelector('[name="email"]').value.trim();
+
+            // Validate username
+            if (!username) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Username Required',
+                    text: 'Please enter a username',
+                    confirmButtonColor: '#0A74DA'
+                });
+                usernameInput.classList.add('error');
+                usernameInput.focus();
+                return;
+            }
+
+            if (username.length < 3) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Username',
+                    text: 'Username must be at least 3 characters long',
+                    confirmButtonColor: '#0A74DA'
+                });
+                usernameInput.classList.add('error');
+                usernameInput.focus();
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9_\-]+$/.test(username)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Username',
+                    text: 'Username can only contain letters, numbers, underscores, and hyphens',
+                    confirmButtonColor: '#0A74DA'
+                });
+                usernameInput.classList.add('error');
+                usernameInput.focus();
+                return;
+            }
+
+            // Validate password
+            if (!password) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Password Required',
+                    text: 'Please enter a password',
+                    confirmButtonColor: '#0A74DA'
+                });
+                this.querySelector('[name="password"]').classList.add('error');
+                this.querySelector('[name="password"]').focus();
+                return;
+            }
+
+            if (password.length < 6) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Password Too Short',
+                    text: 'Password must be at least 6 characters long',
+                    confirmButtonColor: '#0A74DA'
+                });
+                this.querySelector('[name="password"]').classList.add('error');
+                this.querySelector('[name="password"]').focus();
+                return;
+            }
+
+            // Validate names
+            if (!firstName || !lastName) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Names Required',
+                    text: 'Please enter both first and last name',
+                    confirmButtonColor: '#0A74DA'
+                });
+                if (!firstName) this.querySelector('[name="first_name"]').classList.add('error');
+                if (!lastName) this.querySelector('[name="last_name"]').classList.add('error');
+                return;
+            }
+
+            if (firstName.length < 2 || lastName.length < 2) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Names',
+                    text: 'Names must be at least 2 characters long',
+                    confirmButtonColor: '#0A74DA'
+                });
+                if (firstName.length < 2) this.querySelector('[name="first_name"]').classList.add('error');
+                if (lastName.length < 2) this.querySelector('[name="last_name"]').classList.add('error');
+                return;
+            }
+
+            // Validate email if provided
+            if (email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Email',
+                        text: 'Please enter a valid email address',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                    emailInput.classList.add('error');
+                    emailInput.focus();
+                    return;
+                }
+            }
+            
+            const formData = new FormData(this);
+            const submitBtn = document.getElementById('createSubmitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = '<span class="loading"></span> Creating...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('{% url "eqrApp:create_parent_account" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeCreateModal();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: data.message,
+                        confirmButtonColor: '#0A74DA'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error || 'Failed to create parent account',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Connection Error',
+                    text: 'Failed to connect to server. Please try again.',
+                    confirmButtonColor: '#0A74DA'
+                });
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Assign Student to Parent
+        document.getElementById('assignStudentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const studentId = this.querySelector('[name="student_id"]').value;
+            
+            if (!studentId) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Student Required',
+                    text: 'Please select a student to assign',
+                    confirmButtonColor: '#0A74DA'
+                });
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const submitBtn = document.getElementById('assignSubmitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = '<span class="loading"></span> Assigning...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('{% url "eqrApp:assign_student_to_parent" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeAssignModal();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: data.message,
+                        confirmButtonColor: '#0A74DA'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error || 'Failed to assign student',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Connection Error',
+                    text: 'Failed to connect to server. Please try again.',
+                    confirmButtonColor: '#0A74DA'
+                });
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Remove Child from Parent
+        async function removeChild(parentId, studentId, studentName) {
+            const result = await Swal.fire({
+                title: 'Remove Student?',
+                html: `Remove <strong>${studentName}</strong> from this parent account?<br><br><small style="color: #666;">This will not delete the student, only unlink them from this parent.</small>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#0A74DA',
+                cancelButtonColor: '#dc2626',
+                confirmButtonText: 'Yes, remove',
+                cancelButtonText: 'Cancel'
+            });
+
+            if (result.isConfirmed) {
+                const formData = new FormData();
+                formData.append('parent_id', parentId);
+                formData.append('student_id', studentId);
+
+                try {
+                    const response = await fetch('{% url "eqrApp:remove_student_from_parent" %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        },
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Removed!',
+                            text: data.message,
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.error || 'Failed to remove student',
+                            confirmButtonColor: '#0A74DA'
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Connection Error',
+                        text: 'Failed to connect to server. Please try again.',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                }
+            }
+        }
+
+        // Delete Parent Account
+        async function deleteParent(parentId, parentName) {
+            const result = await Swal.fire({
+                title: 'Delete Parent Account?',
+                html: `Are you sure you want to delete <strong>${parentName}</strong>?<br><br><small style="color: #dc2626;">This will remove the account and all student assignments. This action cannot be undone.</small>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#666',
+                confirmButtonText: '🗑️ Yes, delete',
+                cancelButtonText: 'Cancel'
+            });
+
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Deleting...',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    willOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                try {
+                    const response = await fetch(`/accounts/parents/${parentId}/delete/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Deleted!',
+                            text: data.message,
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.error || 'Failed to delete parent account',
+                            confirmButtonColor: '#0A74DA'
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Connection Error',
+                        text: 'Failed to connect to server. Please try again.',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                }
+            }
+        }
+
+        // Django messages handler
+        document.addEventListener("DOMContentLoaded", function () {
+            {% if messages %}
+                {% for message in messages %}
+                    let icon = '{{ message.tags }}';
+                    if (icon === 'error') icon = 'error';
+                    else if (icon === 'success') icon = 'success';
+                    else if (icon === 'warning') icon = 'warning';
+                    else icon = 'info';
+
+                    Swal.fire({
+                        icon: icon,
+                        text: '{{ message|escapejs }}',
+                        timer: 5000,
+                        showConfirmButton: true,
+                        confirmButtonColor: '#0A74DA',
+                        toast: false,
+                        position: 'center'
+                    });
+                {% endfor %}
+            {% endif %}
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // ESC to close modals
+            if (e.key === 'Escape') {
+                closeCreateModal();
+                closeAssignModal();
+            }
+            // Ctrl/Cmd + N to create new parent
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                openCreateModal();
+            }
+        });
+
+        // Remove error class on input
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('error');
+            });
+        });
+    </script>
+</body>
+</html>

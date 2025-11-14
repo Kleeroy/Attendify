@@ -1,0 +1,794 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default:"Manage Sections" }} - Attendify</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ====== HEADER ====== */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-btn {
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: 2px solid white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #0A74DA;
+        }
+
+        /* ====== MAIN CONTAINER ====== */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        /* ====== TWO COLUMN LAYOUT ====== */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        /* ====== ADD FORM SECTION ====== */
+        .add-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .add-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .form-group label .required {
+            color: #E74C3C;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0A74DA;
+            box-shadow: 0 0 0 3px rgba(10, 116, 218, 0.1);
+        }
+
+        .form-control:hover {
+            border-color: #00C78C;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .errorlist li {
+            color: #E74C3C;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            background: #E74C3C20;
+            border-radius: 8px;
+            margin-top: 0.25rem;
+        }
+
+        /* ====== CHECKBOX SUBJECTS ====== */
+        .subjects-checkboxes {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: white;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+        }
+
+        .subjects-checkboxes::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .subjects-checkboxes::-webkit-scrollbar-track {
+            background: #F8F9FA;
+            border-radius: 10px;
+        }
+
+        .subjects-checkboxes::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            background: #F8F9FA;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #00C78C;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 200, 140, 0.3);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 200, 140, 0.4);
+        }
+
+        /* ====== SECTIONS LIST SECTION ====== */
+        .list-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.6s ease-out;
+            animation-delay: 0.2s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .list-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sections-count {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ====== SECTIONS GRID ====== */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .section-card {
+            background: #F8F9FA;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            border-left: 4px solid;
+            border-left-color: #0A74DA;
+        }
+
+        .section-card:hover {
+            background: white;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .section-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.25rem;
+            color: #333;
+        }
+
+        .section-year {
+            font-size: 0.85rem;
+            color: #666;
+            background: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete {
+            background: #E74C3C20;
+            color: #E74C3C;
+        }
+
+        .btn-delete:hover {
+            background: #E74C3C;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* ====== SECTION DETAILS ====== */
+        .section-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E9ECEF;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .stat-item i {
+            color: #0A74DA;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .section-subjects {
+            margin-top: 1rem;
+        }
+
+        .section-subjects-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .subject-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .subject-tag {
+            background: linear-gradient(135deg, #0A74DA20, #00C78C20);
+            color: #0A74DA;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #DDD;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #999;
+        }
+
+        .empty-state p {
+            color: #BBB;
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .add-section {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .list-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .section-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <img src="{% static 'images/logos.png' %}" alt="SnapTrack Logo" class="logo">
+            <h1 class="header-title">Attendify</h1>
+        </div>
+        <a href="{% url 'eqrApp:teacher_dashboard' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-layer-group"></i> Manage Sections</h1>
+            <p>Create and organize class sections for your students</p>
+        </div>
+
+        <div class="content-grid">
+            <!-- ADD SECTION FORM -->
+            <div class="add-section">
+                <h2><i class="fas fa-plus-circle"></i> Add New Section</h2>
+                
+                <form method="post" action="">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}">
+                            {{ form.name.label }}
+                            {% if form.name.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.help_text %}
+                            <small class="help-text">{{ form.name.help_text }}</small>
+                        {% endif %}
+                        {{ form.name.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.year_level.id_for_label }}">
+                            {{ form.year_level.label }}
+                        </label>
+                        {{ form.year_level }}
+                        {% if form.year_level.help_text %}
+                            <small class="help-text">{{ form.year_level.help_text }}</small>
+                        {% endif %}
+                        {{ form.year_level.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.subjects.id_for_label }}">
+                            {{ form.subjects.label }}
+                        </label>
+                        <div class="subjects-checkboxes">
+                            {% for checkbox in form.subjects %}
+                                <div class="checkbox-item">
+                                    {{ checkbox.tag }}
+                                    <label for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.subjects.help_text %}
+                            <small class="help-text">{{ form.subjects.help_text }}</small>
+                        {% endif %}
+                        {{ form.subjects.errors }}
+                    </div>
+
+                    <button type="submit" class="btn-add">
+                        <i class="fas fa-plus"></i> Add Section
+                    </button>
+                </form>
+            </div>
+
+            <!-- SECTIONS LIST -->
+            <div class="list-section">
+                <div class="list-header">
+                    <h2><i class="fas fa-list"></i> Your Sections</h2>
+                    <div class="sections-count">
+                        {{ sections.count }} Section{{ sections.count|pluralize }}
+                    </div>
+                </div>
+
+                {% if sections %}
+                    <div class="sections-grid">
+                        {% for section in sections %}
+                            <div class="section-card">
+                                <div class="section-header">
+                                    <div class="section-info">
+                                        <h3>{{ section.name }}</h3>
+                                        {% if section.year_level %}
+                                            <span class="section-year">{{ section.year_level }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="section-actions">
+                                        <button class="btn-icon btn-delete"
+                                                data-section-id="{{ section.id }}"
+                                                data-section-name="{{ section.name|escapejs }}"
+                                                data-student-count="{{ section.student_count }}"
+                                                data-delete-url="{% url 'eqrApp:delete_section' section.id %}"
+                                                onclick="deleteSection(this)" 
+                                                title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="section-stats">
+                                    <div class="stat-item">
+                                        <i class="fas fa-users"></i>
+                                        <span><span class="stat-value">{{ section.student_count }}</span> Student{{ section.student_count|pluralize }}</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <i class="fas fa-book"></i>
+                                        <span><span class="stat-value">{{ section.subjects.count }}</span> Subject{{ section.subjects.count|pluralize }}</span>
+                                    </div>
+                                </div>
+
+                                {% if section.subjects.all %}
+                                    <div class="section-subjects">
+                                        <div class="section-subjects-label">Subjects:</div>
+                                        <div class="subject-tags">
+                                            {% for subject in section.subjects.all %}
+                                                <span class="subject-tag">{{ subject.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-layer-group"></i>
+                        <h3>No Sections Yet</h3>
+                        <p>Add your first section using the form on the left</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SweetAlert for Django Messages -->
+    {% if messages %}
+        <div id="django-messages" style="display: none;">
+            {% for message in messages %}
+                <div data-icon="{{ message.tags|escapejs }}" data-text="{{ message|escapejs }}"></div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <script>
+        // Display Django messages as SweetAlert toasts
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("django-messages");
+            if (container) {
+                const messages = container.querySelectorAll("div[data-icon][data-text]");
+                messages.forEach(el => {
+                    let icon = el.dataset.icon;
+                    if (icon === 'error') icon = 'error';
+                    else if (icon === 'success') icon = 'success';
+                    else if (icon === 'warning') icon = 'warning';
+                    else if (icon === 'info') icon = 'info';
+                    else icon = 'info';
+
+                    Swal.fire({
+                        icon: icon,
+                        text: el.dataset.text,
+                        timer: 3000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                });
+            }
+        });
+
+        // ✅ FIXED: Delete Section with correct Django URL
+        function deleteSection(buttonElement) {
+            const sectionId = buttonElement.dataset.sectionId;
+            const sectionName = buttonElement.dataset.sectionName;
+            const studentCount = parseInt(buttonElement.dataset.studentCount);
+            const deleteUrl = buttonElement.dataset.deleteUrl;
+            
+            console.log('🗑️ Delete section button clicked');
+            console.log('Section ID:', sectionId);
+            console.log('Section Name:', sectionName);
+            console.log('Student Count:', studentCount);
+            console.log('Delete URL:', deleteUrl);
+            
+            // Check if section has students
+            if (studentCount > 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Cannot Delete',
+                    html: `<strong>${sectionName}</strong> has ${studentCount} enrolled student${studentCount > 1 ? 's' : ''}.<br><br>Please remove or transfer the students before deleting this section.`,
+                    confirmButtonColor: '#0A74DA',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Delete Section?',
+                html: `Are you sure you want to delete <strong>${sectionName}</strong>?<br><small style="color: #666;">This action cannot be undone.</small>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#E74C3C',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="fas fa-trash"></i> Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    
+                    console.log('✅ User confirmed deletion');
+                    console.log('CSRF Token:', csrfToken ? 'Present' : 'Missing');
+
+                    // Show loading
+                    Swal.fire({
+                        title: 'Deleting...',
+                        allowOutsideClick: false,
+                        showConfirmButton: false,
+                        willOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Use the Django-generated URL from data attribute
+                    console.log('📡 Sending DELETE request to:', deleteUrl);
+                    
+                    fetch(deleteUrl, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                        },
+                        body: ''
+                    })
+                    .then(response => {
+                        console.log('📥 Response received:', response.status, response.statusText);
+                        if (!response.ok) {
+                            return response.json().then(data => {
+                                console.error('❌ Error response:', data);
+                                throw new Error(data.error || `HTTP ${response.status}: ${response.statusText}`);
+                            }).catch(err => {
+                                if (err.message.includes('HTTP')) throw err;
+                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('✅ Success response:', data);
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: 'Section has been deleted.',
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.error || 'Failed to delete section'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('❌ Fetch error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: error.message || 'Failed to delete section. Please try again.'
+                        });
+                    });
+                } else {
+                    console.log('❌ User cancelled deletion');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

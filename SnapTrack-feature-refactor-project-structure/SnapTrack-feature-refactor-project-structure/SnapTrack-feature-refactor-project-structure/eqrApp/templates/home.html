@@ -1,0 +1,423 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* Dashboard Container */
+    .dashboard-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Card Base Styles */
+    .card {
+        background: linear-gradient(135deg, rgba(10, 116, 218, 0.05), rgba(0, 199, 140, 0.05));
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 199, 140, 0.2);
+        border-radius: 20px;
+        padding: 30px;
+        flex: 1 1 300px;
+        box-shadow: 0 8px 24px rgba(0, 150, 130, 0.15);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0A74DA, #00C78C);
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 32px rgba(0, 150, 130, 0.25);
+        border-color: rgba(0, 199, 140, 0.4);
+    }
+
+    .card i.fas {
+        font-size: 32px;
+        background: linear-gradient(135deg, #0A74DA, #00C78C);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-right: 10px;
+    }
+
+    .card strong {
+        font-size: 24px;
+        color: #0A74DA;
+        font-weight: 600;
+    }
+
+    .display-4 {
+        font-size: 48px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #0A74DA, #00C78C);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 20px 0;
+    }
+
+    /* Card Buttons */
+    .card-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .card-buttons a {
+        flex: 1;
+        padding: 12px 20px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #0A74DA, #00C78C);
+        color: white;
+        text-decoration: none;
+        text-align: center;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 200, 140, 0.3);
+        border: none;
+    }
+
+    .card-buttons a:hover {
+        background: linear-gradient(135deg, #0071C2, #00A87E);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 200, 140, 0.4);
+    }
+
+    .card-buttons a i {
+        margin-right: 6px;
+    }
+
+    /* Recent Activity Card */
+    .recent-activity {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+
+    .recent-activity ul {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0 0 0;
+    }
+
+    .recent-activity li {
+        padding: 15px;
+        margin-bottom: 12px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 12px;
+        border-left: 4px solid #00C78C;
+        transition: all 0.3s ease;
+    }
+
+    .recent-activity li:hover {
+        background: rgba(255, 255, 255, 0.9);
+        border-left-color: #0A74DA;
+        transform: translateX(5px);
+    }
+
+    .recent-activity .event-link {
+        color: #0A74DA;
+        text-decoration: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .recent-activity .event-link:hover {
+        color: #00C78C;
+    }
+
+    .recent-activity .event-link i {
+        color: #00C78C;
+        font-size: 16px;
+    }
+
+    /* Attendance Summary */
+    .card label {
+        font-size: 24px;
+        color: #0A74DA;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .card label i {
+        font-size: 28px;
+        background: linear-gradient(135deg, #0A74DA, #00C78C);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    #event-select {
+        width: 100%;
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: 2px solid #00C78C;
+        background: rgba(240, 251, 248, 0.8);
+        color: #0A74DA;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 25px;
+    }
+
+    #event-select:focus {
+        outline: none;
+        border-color: #0A74DA;
+        background: white;
+        box-shadow: 0 0 12px rgba(10, 116, 218, 0.3);
+    }
+
+    #event-select:hover {
+        border-color: #0A74DA;
+    }
+
+    /* Status Cards */
+    .status-cards {
+        display: flex;
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .status {
+        flex: 1;
+        padding: 25px;
+        border-radius: 16px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 18px;
+        color: white;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    .status:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .status p {
+        font-size: 42px;
+        font-weight: 700;
+        margin: 15px 0 0 0;
+    }
+
+    .status.present {
+        background: linear-gradient(135deg, #00C78C, #00A87E);
+    }
+
+    .status.absent {
+        background: linear-gradient(135deg, #0A74DA, #0071C2);
+    }
+
+    .status.late {
+        background: linear-gradient(135deg, #0A74DA 30%, #00C78C 100%);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 15px;
+        }
+
+        .card {
+            flex: 1 1 100%;
+        }
+
+        .status-cards {
+            flex-direction: column;
+        }
+
+        .card-buttons {
+            flex-direction: column;
+        }
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card {
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+    <!-- Members Card -->
+    <div class="card members">
+        <i class="fas fa-users"></i> <strong>Members</strong>
+        <p class="display-4">{{ members_count }}</p>
+        <div class="card-buttons">
+            <a href="{% url 'eqrApp:member_list' %}">
+                <i class="fa-solid fa-list-ul" style="color: #ffffff;"></i> View All
+            </a>
+            <a href="{% url 'eqrApp:add_member' %}">
+                <i class="fa-solid fa-plus" style="color: #ffffff;"></i> Add New
+            </a>
+        </div>
+    </div>
+
+    <!-- Events Card -->
+    <div class="card events">
+        <i class="fas fa-calendar-alt"></i> <strong>Sessions</strong>
+        <p class="display-4">{{ events_count }}</p>
+        <div class="card-buttons">
+            <a href="{% url 'eqrApp:event_list' %}">
+                <i class="fa-solid fa-list-ul" style="color: #ffffff;"></i> View All
+            </a>
+            <a href="{% url 'eqrApp:create_event' %}">
+                <i class="fa-solid fa-plus" style="color: #ffffff;"></i> Add New
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card recent-activity">
+        <i class="fas fa-history"></i><strong>Recent Activity</strong>
+        <ul>
+            {% for event in recent_events %}
+            <li>
+                <a href="{% url 'eqrApp:event_detail' event.pk %}" class="event-link" data-event-id="{{ event.pk }}">
+                    <i class="fas fa-calendar-day"></i> {{ event.name }} - {{ event.date|date:"M d, Y" }}
+                </a>
+            </li>
+            {% empty %}
+            <li>No recent sessions</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<!-- Attendance Summary Section -->
+{% if recent_events %}
+<div class="dashboard-container">
+    <div class="card" style="flex: 1 1 100%; max-width: 100%;">
+        <label for="event-select"><i class="fa-solid fa-clipboard"></i> Attendance Summary</label>
+        <select id="event-select">
+            {% for event in recent_events %}
+            <option value="{{ event.pk }}">
+                {{ event.name }} - {{ event.date|date:"M d, Y" }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <div class="status-cards">
+            <div class="status present">
+                Present
+                <p id="present-count">{{ present_count|default:0 }}</p>
+            </div>
+            <div class="status absent">
+                Absent
+                <p id="absent-count">{{ absent_count|default:0 }}</p>
+            </div>
+            <div class="status late">
+                Late
+                <p id="late-count">{{ late_count|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const eventSelect = document.getElementById('event-select');
+    const presentCount = document.getElementById('present-count');
+    const absentCount = document.getElementById('absent-count');
+    const lateCount = document.getElementById('late-count');
+
+    // Only run this if we have the elements
+    if (eventSelect && presentCount && absentCount && lateCount) {
+        function updateAttendanceStats(eventId) {
+            // Show loading state
+            presentCount.textContent = '...';
+            absentCount.textContent = '...';
+            lateCount.textContent = '...';
+
+            fetch(`{% url 'eqrApp:event_attendance_stats' 0 %}`.replace('0', eventId))
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    presentCount.textContent = data.present || 0;
+                    absentCount.textContent = data.absent || 0;
+                    lateCount.textContent = data.late || 0;
+                })
+                .catch(error => {
+                    console.error('Error fetching attendance stats:', error);
+                    presentCount.textContent = '0';
+                    absentCount.textContent = '0';
+                    lateCount.textContent = '0';
+                });
+        }
+
+        // Initial load for the first event
+        if (eventSelect.value) {
+            updateAttendanceStats(eventSelect.value);
+        }
+
+        // Update stats when event selection changes
+        eventSelect.addEventListener('change', function() {
+            updateAttendanceStats(this.value);
+        });
+
+        // Optional: Update dropdown when hovering over recent activity links (non-intrusive)
+        document.querySelectorAll('.event-link').forEach(link => {
+            link.addEventListener('mouseenter', function() {
+                const eventId = this.dataset.eventId;
+                const option = document.querySelector(`#event-select option[value="${eventId}"]`);
+                if (option) {
+                    eventSelect.value = eventId;
+                    updateAttendanceStats(eventId);
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

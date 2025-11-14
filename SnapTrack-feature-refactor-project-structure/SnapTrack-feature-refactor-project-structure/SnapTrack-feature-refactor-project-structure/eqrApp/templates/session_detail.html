@@ -1,0 +1,1379 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ session.subject.name }} - Attendify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-small {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 150, 130, 0.3);
+        }
+
+        .logo-small svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .header-title h1 {
+            color: #0A74DA;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .header-title p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-back {
+            background: white;
+            color: #0A74DA;
+            border: 2px solid #0A74DA;
+        }
+
+        .btn-back:hover {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 200, 140, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0071C2, #00A87E);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 200, 140, 0.4);
+        }
+
+        .btn-export {
+            background: #10B981;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-scan {
+            background: #8B5CF6;
+            color: white;
+        }
+
+        .btn-scan:hover {
+            background: #7C3AED;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-card h2 {
+            color: #0A74DA;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-item {
+            margin-bottom: 18px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #F3F4F6;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .badge-subject {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .badge-section {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-card h2 {
+            color: #0A74DA;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: #F9FAFB;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-item.present {
+            background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+        }
+
+        .stat-item.late {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        }
+
+        .stat-item.absent {
+            background: linear-gradient(135deg, #FEE2E2, #FECACA);
+        }
+
+        .stat-item.total {
+            background: linear-gradient(135deg, #E0E7FF, #C7D2FE);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-item.present .stat-number {
+            color: #065F46;
+        }
+
+        .stat-item.late .stat-number {
+            color: #92400E;
+        }
+
+        .stat-item.absent .stat-number {
+            color: #991B1B;
+        }
+
+        .stat-item.total .stat-number {
+            color: #3730A3;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-label {
+            min-width: 70px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 24px;
+            background: #F3F4F6;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .progress-bar.present {
+            background: linear-gradient(90deg, #10B981, #059669);
+        }
+
+        .progress-bar.late {
+            background: linear-gradient(90deg, #F59E0B, #D97706);
+        }
+
+        .progress-bar.absent {
+            background: linear-gradient(90deg, #EF4444, #DC2626);
+        }
+
+        .attendance-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            grid-column: 1 / -1;
+        }
+
+        .attendance-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid #F3F4F6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attendance-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0A74DA;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 600px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        thead th {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #F3F4F6;
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #F0FBF8;
+        }
+
+        tbody td {
+            padding: 18px 20px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .student-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #0A74DA;
+        }
+
+        .student-id {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-present {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-late {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-absent {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            color: #0A74DA;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .btn-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #F3F4F6;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close:hover {
+            background: #DC2626;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .scan-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .scan-option-btn {
+            padding: 20px;
+            border: 2px solid #E5E7EB;
+            border-radius: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .scan-option-btn:hover {
+            border-color: #0A74DA;
+            background: #F0F9FF;
+            transform: translateY(-2px);
+        }
+
+        .scan-option-btn.active {
+            border-color: #0A74DA;
+            background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+        }
+
+        .scan-option-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .scan-option-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        #qr-reader {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 3px solid #0A74DA;
+            background: #000;
+            min-height: 300px;
+        }
+
+        #qr-reader video {
+            width: 100% !important;
+            height: auto !important;
+            border-radius: 12px;
+        }
+
+        #qr-reader__dashboard {
+            display: none !important;
+        }
+
+        #qr-reader__camera_permission_button {
+            margin: 20px auto;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .upload-area {
+            display: none;
+            border: 3px dashed #0A74DA;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            background: #F0F9FF;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #DBEAFE;
+            border-color: #0071C2;
+        }
+
+        .upload-area.active {
+            display: block;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #0A74DA;
+        }
+
+        .upload-text {
+            color: #0A74DA;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #666;
+            font-size: 13px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .header-left {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .btn {
+                flex: 1;
+                min-width: calc(50% - 6px);
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-card, .stats-card {
+                padding: 20px;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+
+            .scan-options {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                min-width: 600px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo-small">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="header-title">
+                <h1>{{ session.subject.name }} - {{ session.section.name }}</h1>
+                <p>{{ session.date|date:"F d, Y" }} 
+                    {% if session.start_time %}
+                        at {{ session.start_time|time:"h:i A" }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'eqrApp:session_list' %}" class="btn btn-back">
+                <span>←</span> Sessions
+            </a>
+            <button onclick="openScanner()" class="btn btn-scan">
+                <span>📷</span> Scan QR
+            </button>
+            <a href="{% url 'eqrApp:bulk_edit_attendance' session.id %}" class="btn btn-primary">
+                <span>✏️</span> Edit Attendance
+            </a>
+            <a href="{% url 'eqrApp:export_csv' session.id %}" class="btn btn-export">
+                <span>📥</span> Export CSV
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="content-grid">
+            <div class="info-card">
+                <h2>📋 Session Information</h2>
+                <div class="info-item">
+                    <div class="info-label">Subject</div>
+                    <div class="info-value">
+                        <span class="badge badge-subject">{{ session.subject.name }}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Section</div>
+                    <div class="info-value">
+                        <span class="badge badge-section">{{ session.section.name }}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date</div>
+                    <div class="info-value">{{ session.date|date:"F d, Y" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Time</div>
+                    <div class="info-value">
+                        {% if session.start_time %}
+                            {{ session.start_time|time:"h:i A" }}
+                            {% if session.end_time %} - {{ session.end_time|time:"h:i A" }}{% endif %}
+                        {% else %}
+                            All Day
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Teacher</div>
+                    <div class="info-value">{{ session.teacher.get_full_name }}</div>
+                </div>
+                {% if session.description %}
+                <div class="info-item">
+                    <div class="info-label">Description</div>
+                    <div class="info-value">{{ session.description }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="stats-card">
+                <h2>📊 Attendance Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-item present">
+                        <div class="stat-number">{{ present_count }}</div>
+                        <div class="stat-label">Present</div>
+                    </div>
+                    <div class="stat-item late">
+                        <div class="stat-number">{{ late_count }}</div>
+                        <div class="stat-label">Late</div>
+                    </div>
+                    <div class="stat-item absent">
+                        <div class="stat-number">{{ absent_count }}</div>
+                        <div class="stat-label">Absent</div>
+                    </div>
+                    <div class="stat-item total">
+                        <div class="stat-number">{{ total_students }}</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                </div>
+
+                <div class="progress-bars">
+                    <div class="progress-item">
+                        <span class="progress-label">Present</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar present" style="width: {{ present_percentage }}%">
+                                {{ present_percentage }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <span class="progress-label">Late</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar late" style="width: {{ late_percentage }}%">
+                                {{ late_percentage }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <span class="progress-label">Absent</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar absent" style="width: {{ absent_percentage }}%">
+                                {{ absent_percentage }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="attendance-card">
+            <div class="attendance-header">
+                <h2>👥 Attendance Records</h2>
+                <span class="sessions-count" style="background: linear-gradient(135deg, #0A74DA, #00C78C); color: white; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;">
+                    {{ attendances.count }} Recorded
+                </span>
+            </div>
+
+            {% if attendances %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Student Number</th>
+                                <th>Status</th>
+                                <th>Time Recorded</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in attendances %}
+                                <tr>
+                                    <td>
+                                        <div class="student-info">
+                                            <div class="student-avatar">
+                                                {{ attendance.member.first_name|first }}{{ attendance.member.last_name|first }}
+                                            </div>
+                                            <div class="student-details">
+                                                <span class="student-name">{{ attendance.member.get_full_name }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="student-id">{{ attendance.member.member_id }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-{{ attendance.status }}">
+                                            {% if attendance.status == 'present' %}✓ Present
+                                            {% elif attendance.status == 'late' %}⏰ Late
+                                            {% else %}✗ Absent
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ attendance.timestamp|date:"h:i A" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <h3>No Attendance Records Yet</h3>
+                    <p>Start scanning QR codes or edit attendance manually</p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <button onclick="openScanner()" class="btn btn-scan">
+                            <span>📷</span> Scan QR Code
+                        </button>
+                        <a href="{% url 'eqrApp:bulk_edit_attendance' session.id %}" class="btn btn-primary">
+                            <span>✏️</span> Edit Attendance
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="scannerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📷 Scan QR Code</h3>
+                <button class="btn-close" onclick="closeScanner()">✕</button>
+            </div>
+
+            <div class="scan-options">
+                <div class="scan-option-btn active" onclick="switchToCamera()" id="cameraOption">
+                    <div class="scan-option-icon">📷</div>
+                    <div class="scan-option-label">Camera Scan</div>
+                </div>
+                <div class="scan-option-btn" onclick="switchToUpload()" id="uploadOption">
+                    <div class="scan-option-icon">📁</div>
+                    <div class="scan-option-label">Upload Image</div>
+                </div>
+            </div>
+
+            <div id="qr-reader" style="width: 100%;"></div>
+            
+            <div id="uploadArea" class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">🖼️</div>
+                <div class="upload-text">Click to upload QR code image</div>
+                <div class="upload-hint">Supports PNG, JPG, JPEG</div>
+            </div>
+            
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)">
+            
+            <div style="margin-top: 15px; text-align: center; color: #666; font-size: 13px;" id="scanHint">
+                Point the camera at a student's QR code
+            </div>
+        </div>
+    </div>
+
+    <form style="display: none;">
+        {% csrf_token %}
+    </form>
+
+    <script>
+        let html5QrCode = null;
+        let isProcessing = false;
+        let currentMode = 'camera';
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function switchToCamera() {
+            currentMode = 'camera';
+            document.getElementById('cameraOption').classList.add('active');
+            document.getElementById('uploadOption').classList.remove('active');
+            document.getElementById('qr-reader').style.display = 'block';
+            document.getElementById('uploadArea').classList.remove('active');
+            document.getElementById('scanHint').textContent = "Point the camera at a student's QR code";
+            
+            if (!html5QrCode) {
+                startCamera();
+            }
+        }
+
+        function switchToUpload() {
+            currentMode = 'upload';
+            document.getElementById('uploadOption').classList.add('active');
+            document.getElementById('cameraOption').classList.remove('active');
+            document.getElementById('qr-reader').style.display = 'none';
+            document.getElementById('uploadArea').classList.add('active');
+            document.getElementById('scanHint').textContent = "Upload a screenshot or photo of the QR code";
+            
+            if (html5QrCode) {
+                stopCamera();
+            }
+        }
+
+        function openScanner() {
+            const modal = document.getElementById('scannerModal');
+            modal.classList.add('active');
+            isProcessing = false;
+            currentMode = 'camera';
+            
+            document.getElementById('cameraOption').classList.add('active');
+            document.getElementById('uploadOption').classList.remove('active');
+            document.getElementById('qr-reader').style.display = 'block';
+            document.getElementById('uploadArea').classList.remove('active');
+            
+            console.log("🎥 Opening scanner...");
+            
+            // Small delay to ensure modal is visible
+            setTimeout(() => {
+                startCamera();
+            }, 300);
+        }
+
+        function startCamera() {
+            if (html5QrCode) {
+                console.log("Camera already running");
+                return;
+            }
+
+            html5QrCode = new Html5Qrcode("qr-reader");
+            
+            const config = { 
+                fps: 10,
+                qrbox: 250,
+                aspectRatio: 1.0,
+                disableFlip: false,
+                formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ]
+            };
+
+            // Try to get camera devices first
+            Html5Qrcode.getCameras().then(devices => {
+                if (devices && devices.length) {
+                    // Use the back camera if available
+                    const cameraId = devices.length > 1 ? devices[1].id : devices[0].id;
+                    
+                    html5QrCode.start(
+                        cameraId,
+                        config,
+                        onScanSuccess,
+                        onScanError
+                    ).catch(err => {
+                        console.error("Error starting with camera ID:", err);
+                        // Fallback to environment facing mode
+                        tryEnvironmentMode();
+                    });
+                } else {
+                    // No cameras found, try environment mode
+                    tryEnvironmentMode();
+                }
+            }).catch(err => {
+                console.error("Error getting cameras:", err);
+                // Fallback to environment mode
+                tryEnvironmentMode();
+            });
+        }
+
+        function tryEnvironmentMode() {
+            const config = { 
+                fps: 10,
+                qrbox: 250,
+                aspectRatio: 1.0,
+                disableFlip: false
+            };
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                config,
+                onScanSuccess,
+                onScanError
+            ).catch(err => {
+                console.error("Unable to start scanner:", err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Camera Error',
+                    text: 'Unable to access camera. Please check permissions or try uploading an image instead.',
+                    confirmButtonColor: '#0A74DA'
+                });
+                stopCamera();
+            });
+        }
+
+        function stopCamera() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    html5QrCode = null;
+                }).catch(err => {
+                    console.error("Error stopping scanner:", err);
+                    html5QrCode = null;
+                });
+            }
+        }
+
+        function closeScanner() {
+            const modal = document.getElementById('scannerModal');
+            modal.classList.remove('active');
+            stopCamera();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (isProcessing) {
+                console.log("Already processing, ignoring...");
+                return;
+            }
+
+            isProcessing = true;
+
+            Swal.fire({
+                title: 'Processing Image...',
+                html: 'Reading QR code from image',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    
+                    if (code) {
+                        console.log("QR code found:", code.data);
+                        closeScanner();
+                        processQRData(code.data);
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'QR Code Not Found',
+                            text: 'Could not detect a QR code in the image. Please try again with a clearer image.',
+                            confirmButtonColor: '#0A74DA'
+                        });
+                        isProcessing = false;
+                    }
+                };
+                img.onerror = function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Image',
+                        text: 'Could not load the image. Please try again.',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                    isProcessing = false;
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'File Read Error',
+                    text: 'Could not read the file. Please try again.',
+                    confirmButtonColor: '#0A74DA'
+                });
+                isProcessing = false;
+            };
+            reader.readAsDataURL(file);
+
+            event.target.value = '';
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            if (isProcessing) {
+                console.log("Already processing a scan, ignoring...");
+                return;
+            }
+            
+            isProcessing = true;
+            console.log(`✅ QR Code detected: ${decodedText}`);
+            
+            // Stop camera immediately to prevent multiple scans
+            if (html5QrCode) {
+                try {
+                    html5QrCode.pause(true);
+                } catch (e) {
+                    console.log("Error pausing camera:", e);
+                }
+            }
+            
+            // Close the modal
+            closeScanner();
+            
+            // Process the QR data
+            processQRData(decodedText);
+        }
+
+        function onScanError(errorMessage) {
+            // These errors are normal during scanning - only log important ones
+            if (errorMessage.includes('NotFoundException') === false && 
+                errorMessage.includes('No MultiFormat Readers') === false) {
+                console.log(`Scan error: ${errorMessage}`);
+            }
+        }
+
+        function processQRData(qrData) {
+            Swal.fire({
+                title: 'Processing...',
+                html: 'Recording attendance',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const csrftoken = getCookie('csrftoken');
+
+            fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken
+                },
+                body: `scan_data=${encodeURIComponent(qrData)}`
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: data.message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.message || 'Failed to record attendance',
+                        confirmButtonColor: '#0A74DA'
+                    });
+                    isProcessing = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'An error occurred while processing the QR code',
+                    confirmButtonColor: '#0A74DA'
+                });
+                isProcessing = false;
+            });
+        }
+
+        document.getElementById('scannerModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeScanner();
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", function() {
+            {% if messages %}
+                {% for message in messages %}
+                    Swal.fire({
+                        icon: '{{ message.tags }}',
+                        title: '{{ message.tags|title }}',
+                        text: '{{ message }}',
+                        timer: 3000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                {% endfor %}
+            {% endif %}
+
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 300);
+        });
+
+        setInterval(() => {
+            fetch(`{% url 'eqrApp:session_attendance_stats' session.id %}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.querySelectorAll('.stat-item.present .stat-number')[0].textContent = data.present;
+                    document.querySelectorAll('.stat-item.late .stat-number')[0].textContent = data.late;
+                    document.querySelectorAll('.stat-item.absent .stat-number')[0].textContent = data.absent;
+                    
+                    const presentBar = document.querySelector('.progress-bar.present');
+                    presentBar.style.width = data.present_percentage + '%';
+                    presentBar.textContent = data.present_percentage + '%';
+                    
+                    const lateBar = document.querySelector('.progress-bar.late');
+                    lateBar.style.width = data.late_percentage + '%';
+                    lateBar.textContent = data.late_percentage + '%';
+                    
+                    const absentBar = document.querySelector('.progress-bar.absent');
+                    absentBar.style.width = data.absent_percentage + '%';
+                    absentBar.textContent = data.absent_percentage + '%';
+                })
+                .catch(error => {
+                    console.error('Error fetching stats:', error);
+                });
+        }, 30000);
+    </script>
+</body>
+</html>

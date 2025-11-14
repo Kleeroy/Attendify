@@ -1,0 +1,675 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default:"Manage Subjects" }} - Attendify</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ====== HEADER ====== */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-btn {
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: 2px solid white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #0A74DA;
+        }
+
+        /* ====== MAIN CONTAINER ====== */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        /* ====== TWO COLUMN LAYOUT ====== */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        /* ====== ADD FORM SECTION ====== */
+        .add-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .add-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .form-group label .required {
+            color: #E74C3C;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0A74DA;
+            box-shadow: 0 0 0 3px rgba(10, 116, 218, 0.1);
+        }
+
+        .form-control:hover {
+            border-color: #00C78C;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .errorlist li {
+            color: #E74C3C;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            background: #E74C3C20;
+            border-radius: 8px;
+            margin-top: 0.25rem;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 200, 140, 0.3);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 200, 140, 0.4);
+        }
+
+        /* ====== SUBJECTS LIST SECTION ====== */
+        .list-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.6s ease-out;
+            animation-delay: 0.2s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .list-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subjects-count {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ====== SUBJECTS GRID ====== */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .subject-card {
+            background: #F8F9FA;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            border-left: 4px solid;
+            border-left-color: #00C78C;
+        }
+
+        .subject-card:hover {
+            background: white;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .subject-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.25rem;
+            color: #333;
+        }
+
+        .subject-code {
+            font-size: 0.85rem;
+            color: #666;
+            background: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .subject-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete {
+            background: #E74C3C20;
+            color: #E74C3C;
+        }
+
+        .btn-delete:hover {
+            background: #E74C3C;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .subject-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-top: 0.5rem;
+        }
+
+        .subject-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E9ECEF;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #DDD;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #999;
+        }
+
+        .empty-state p {
+            color: #BBB;
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .add-section {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .list-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <img src="{% static 'images/logos.png' %}" alt="SnapTrack Logo" class="logo">
+            <h1 class="header-title">Attendify</h1>
+        </div>
+        <a href="{% url 'eqrApp:teacher_dashboard' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-book-open"></i> Manage Subjects</h1>
+            <p>Create and organize subjects for your classes</p>
+        </div>
+
+        <div class="content-grid">
+            <!-- ADD SUBJECT FORM -->
+            <div class="add-section">
+                <h2><i class="fas fa-plus-circle"></i> Add New Subject</h2>
+                
+                <form method="post" action="">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}">
+                            {{ form.name.label }}
+                            {% if form.name.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.help_text %}
+                            <small class="help-text">{{ form.name.help_text }}</small>
+                        {% endif %}
+                        {{ form.name.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.code.id_for_label }}">
+                            {{ form.code.label }}
+                        </label>
+                        {{ form.code }}
+                        {% if form.code.help_text %}
+                            <small class="help-text">{{ form.code.help_text }}</small>
+                        {% endif %}
+                        {{ form.code.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}">
+                            {{ form.description.label }}
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.help_text %}
+                            <small class="help-text">{{ form.description.help_text }}</small>
+                        {% endif %}
+                        {{ form.description.errors }}
+                    </div>
+
+                    <button type="submit" class="btn-add">
+                        <i class="fas fa-plus"></i> Add Subject
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUBJECTS LIST -->
+            <div class="list-section">
+                <div class="list-header">
+                    <h2><i class="fas fa-list"></i> Your Subjects</h2>
+                    <div class="subjects-count">
+                        {{ subjects.count }} Subject{{ subjects.count|pluralize }}
+                    </div>
+                </div>
+
+                {% if subjects %}
+                    <div class="subjects-grid">
+                        {% for subject in subjects %}
+                            <div class="subject-card" data-subject-id="{{ subject.id }}">
+                                <div class="subject-header">
+                                    <div class="subject-info">
+                                        <h3>{{ subject.name }}</h3>
+                                        {% if subject.code %}
+                                            <span class="subject-code">{{ subject.code }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="subject-actions">
+                                        <button class="btn-icon btn-delete" 
+                                                data-subject-id="{{ subject.id }}"
+                                                data-subject-name="{{ subject.name|escapejs }}"
+                                                data-delete-url="{% url 'eqrApp:delete_subject' subject.id %}"
+                                                onclick="deleteSubject(this)" 
+                                                title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                {% if subject.description %}
+                                    <div class="subject-description">
+                                        {{ subject.description }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="subject-meta">
+                                    <i class="fas fa-calendar"></i>
+                                    Added {{ subject.created_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-book"></i>
+                        <h3>No Subjects Yet</h3>
+                        <p>Add your first subject using the form on the left</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SweetAlert for Django Messages -->
+    {% if messages %}
+        <div id="django-messages" style="display: none;">
+            {% for message in messages %}
+                <div data-icon="{{ message.tags|escapejs }}" data-text="{{ message|escapejs }}"></div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <script>
+        // Display Django messages as SweetAlert toasts
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("django-messages");
+            if (container) {
+                const messages = container.querySelectorAll("div[data-icon][data-text]");
+                messages.forEach(el => {
+                    let icon = el.dataset.icon;
+                    if (icon === 'error') icon = 'error';
+                    else if (icon === 'success') icon = 'success';
+                    else if (icon === 'warning') icon = 'warning';
+                    else if (icon === 'info') icon = 'info';
+                    else icon = 'info';
+
+                    Swal.fire({
+                        icon: icon,
+                        text: el.dataset.text,
+                        timer: 3000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                });
+            }
+        });
+
+        // ✅ COMPLETELY FIXED: Delete Subject with correct Django URL
+        function deleteSubject(buttonElement) {
+            const subjectId = buttonElement.dataset.subjectId;
+            const subjectName = buttonElement.dataset.subjectName;
+            const deleteUrl = buttonElement.dataset.deleteUrl;
+            
+            console.log('🗑️ Delete button clicked');
+            console.log('Subject ID:', subjectId);
+            console.log('Subject Name:', subjectName);
+            console.log('Delete URL:', deleteUrl);
+            
+            Swal.fire({
+                title: 'Delete Subject?',
+                html: `Are you sure you want to delete <strong>${subjectName}</strong>?<br><small style="color: #666;">This action cannot be undone.</small>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#E74C3C',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="fas fa-trash"></i> Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    
+                    console.log('✅ User confirmed deletion');
+                    console.log('CSRF Token:', csrfToken ? 'Present' : 'Missing');
+                    
+                    // Show loading
+                    Swal.fire({
+                        title: 'Deleting...',
+                        allowOutsideClick: false,
+                        showConfirmButton: false,
+                        willOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Use the Django-generated URL from data attribute
+                    console.log('📡 Sending DELETE request to:', deleteUrl);
+                    
+                    fetch(deleteUrl, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                        },
+                        body: ''
+                    })
+                    .then(response => {
+                        console.log('📥 Response received:', response.status, response.statusText);
+                        if (!response.ok) {
+                            return response.json().then(data => {
+                                console.error('❌ Error response:', data);
+                                throw new Error(data.error || `HTTP ${response.status}: ${response.statusText}`);
+                            }).catch(err => {
+                                if (err.message.includes('HTTP')) throw err;
+                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('✅ Success response:', data);
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: data.message || 'Subject has been deleted.',
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.error || 'Failed to delete subject'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('❌ Fetch error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: error.message || 'Failed to delete subject. Please try again.'
+                        });
+                    });
+                } else {
+                    console.log('❌ User cancelled deletion');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

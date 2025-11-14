@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ action }} Student - Attendify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 30px 30px 0 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(10, 116, 218, 0.3);
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(10, 116, 218, 0.4);
+        }
+
+        .header-title h1 {
+            color: #0A74DA;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .logo-badge {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 150, 130, 0.3);
+        }
+
+        .logo-badge svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 40px;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            color: #0A74DA;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #F0FBF8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-grid.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        label .required {
+            color: #ef4444;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="password"],
+        input[type="file"],
+        textarea,
+        select {
+            height: 45px;
+            width: 100%;
+            padding: 0 15px;
+            color: #333;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background-color: #F0FBF8;
+            transition: all 0.3s ease;
+        }
+
+        textarea {
+            height: 80px;
+            padding: 12px 15px;
+            resize: vertical;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #0A74DA;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(10, 116, 218, 0.1);
+        }
+
+        input.error,
+        textarea.error,
+        select.error {
+            border-color: #ef4444;
+            background-color: #fee;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #999;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #F0FBF8;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-group:hover {
+            border-color: #00C78C;
+            background: white;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #0A74DA;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            border: 3px solid #e2e8f0;
+            overflow: hidden;
+            margin-top: 10px;
+            background: #F0FBF8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-placeholder {
+            font-size: 48px;
+            color: #00C78C;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #F0FBF8;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            box-shadow: 0 4px 12px rgba(10, 116, 218, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(10, 116, 218, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: #cbd5e0;
+        }
+
+        .errorlist {
+            list-style: none;
+            padding: 10px 15px;
+            margin: 8px 0 0 0;
+            background: #fee;
+            border-left: 4px solid #ef4444;
+            border-radius: 8px;
+        }
+
+        .errorlist li {
+            color: #dc2626;
+            font-size: 13px;
+        }
+
+        .field-error {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #0A74DA;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(10, 116, 218, 0.1), rgba(0, 199, 140, 0.1));
+            border-left: 4px solid #0A74DA;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: #0A74DA;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #00C78C;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px auto;
+            }
+
+            .page-header {
+                padding: 20px;
+                border-radius: 20px 20px 0 0;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-left {
+                width: 100%;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .back-btn {
+                align-self: flex-start;
+            }
+
+            .form-card {
+                padding: 25px;
+                border-radius: 0 0 20px 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-left">
+                <a href="{% url 'eqrApp:member_list' %}" class="back-btn" title="Back to Student List">
+                    ←
+                </a>
+                <div class="header-title">
+                    <h1>{{ action }} Student</h1>
+                    <p>{% if action == "Add" %}Create a new student account{% else %}Update student information{% endif %}</p>
+                </div>
+            </div>
+            <div class="logo-badge">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+            <form method="POST" enctype="multipart/form-data" id="memberForm" novalidate>
+                {% csrf_token %}
+
+                <!-- Basic Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <span class="section-icon">👤</span>
+                        Basic Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.member_id.id_for_label }}">
+                                Student Number <span class="required">*</span>
+                            </label>
+                            {{ form.member_id }}
+                            {% if form.member_id.help_text %}
+                                <span class="help-text">{{ form.member_id.help_text }}</span>
+                            {% endif %}
+                            {{ form.member_id.errors }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.section.id_for_label }}">
+                                Assigned Section <span class="required">*</span>
+                            </label>
+                            {{ form.section }}
+                            {{ form.section.errors }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.first_name.id_for_label }}">
+                                First Name <span class="required">*</span>
+                            </label>
+                            {{ form.first_name }}
+                            {{ form.first_name.errors }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.last_name.id_for_label }}">
+                                Last Name <span class="required">*</span>
+                            </label>
+                            {{ form.last_name }}
+                            {{ form.last_name.errors }}
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="{{ form.email.id_for_label }}">
+                                Email Address
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.help_text %}
+                                <span class="help-text">{{ form.email.help_text }}</span>
+                            {% endif %}
+                            {{ form.email.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <span class="section-icon">📋</span>
+                        Personal Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.date_of_birth.id_for_label }}">
+                                Date of Birth
+                            </label>
+                            {{ form.date_of_birth }}
+                            {{ form.date_of_birth.errors }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.contact_number.id_for_label }}">
+                                Contact Number
+                            </label>
+                            {{ form.contact_number }}
+                            {% if form.contact_number.help_text %}
+                                <span class="help-text">{{ form.contact_number.help_text }}</span>
+                            {% endif %}
+                            {{ form.contact_number.errors }}
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="{{ form.address.id_for_label }}">
+                                Address
+                            </label>
+                            {{ form.address }}
+                            {{ form.address.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Picture Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <span class="section-icon">📷</span>
+                        Profile Picture
+                    </div>
+                    <div class="form-grid full">
+                        <div class="form-group">
+                            <label for="{{ form.avatar.id_for_label }}">
+                                Upload Photo
+                            </label>
+                            {{ form.avatar }}
+                            {% if form.avatar.help_text %}
+                                <span class="help-text">{{ form.avatar.help_text }}</span>
+                            {% endif %}
+                            {{ form.avatar.errors }}
+                            <div class="avatar-preview" id="avatarPreview">
+                                {% if form.instance.avatar %}
+                                    <img src="{{ form.instance.avatar.url }}" alt="Avatar">
+                                {% else %}
+                                    <span class="avatar-placeholder">👤</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Settings Section -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <span class="section-icon">🔐</span>
+                        Account Settings
+                    </div>
+                    <div class="form-grid full">
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                {{ form.create_account }}
+                                <label for="{{ form.create_account.id_for_label }}">
+                                    {{ form.create_account.label }}
+                                </label>
+                            </div>
+                            {% if form.create_account.help_text %}
+                                <span class="help-text">{{ form.create_account.help_text }}</span>
+                            {% endif %}
+                            {{ form.create_account.errors }}
+                            
+                            {% if action == "Add" %}
+                            <div class="info-box">
+                                <p>
+                                    <strong>Default Password:</strong> The student's last name will be used as the default password (lowercase).
+                                    You can optionally set a custom password below.
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group" id="passwordGroup" style="display: none;">
+                            <label for="{{ form.custom_password.id_for_label }}">
+                                Custom Password (Optional)
+                            </label>
+                            <div class="password-wrapper">
+                                {{ form.custom_password }}
+                                <button type="button" class="password-toggle" onclick="togglePassword()">👁️</button>
+                            </div>
+                            {% if form.custom_password.help_text %}
+                                <span class="help-text">{{ form.custom_password.help_text }}</span>
+                            {% endif %}
+                            {{ form.custom_password.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{% url 'eqrApp:member_list' %}" class="btn btn-secondary">
+                        ✕ Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        ✓ {{ action }} Student
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Avatar Preview
+        const avatarInput = document.getElementById('{{ form.avatar.id_for_label }}');
+        const avatarPreview = document.getElementById('avatarPreview');
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Validate file size (5MB)
+                    if (file.size > 5 * 1024 * 1024) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'File Too Large',
+                            text: 'Image file size cannot exceed 5MB',
+                            confirmButtonColor: '#0A74DA'
+                        });
+                        this.value = '';
+                        return;
+                    }
+
+                    // Validate file type
+                    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                    if (!validTypes.includes(file.type)) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid File Type',
+                            text: 'Please upload an image file (JPG, PNG, GIF, or WebP)',
+                            confirmButtonColor: '#0A74DA'
+                        });
+                        this.value = '';
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        avatarPreview.innerHTML = `<img src="${e.target.result}" alt="Avatar Preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Show/Hide Password Field
+        const createAccountCheckbox = document.getElementById('{{ form.create_account.id_for_label }}');
+        const passwordGroup = document.getElementById('passwordGroup');
+
+        if (createAccountCheckbox) {
+            // Initial state
+            if (createAccountCheckbox.checked && !createAccountCheckbox.disabled) {
+                passwordGroup.style.display = 'block';
+            }
+
+            createAccountCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    passwordGroup.style.display = 'block';
+                } else {
+                    passwordGroup.style.display = 'none';
+                }
+            });
+        }
+
+        // Password Toggle
+        function togglePassword() {
+            const passwordInput = document.getElementById('{{ form.custom_password.id_for_label }}');
+            const toggleBtn = document.querySelector('.password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        // Name Validation (letters, spaces, hyphens, apostrophes only)
+        const firstNameInput = document.getElementById('{{ form.first_name.id_for_label }}');
+        const lastNameInput = document.getElementById('{{ form.last_name.id_for_label }}');
+
+        [firstNameInput, lastNameInput].forEach(input => {
+            if (input) {
+                input.addEventListener('input', function() {
+                    // Remove invalid characters
+                    this.value = this.value.replace(/[^A-Za-zÀ-ÿ\s\-'\.]/g, '');
+                });
+
+                input.addEventListener('blur', function() {
+                    const value = this.value.trim();
+                    if (value && value.length < 2) {
+                        this.classList.add('error');
+                    } else {
+                        this.classList.remove('error');
+                    }
+                });
+            }
+        });
+
+        // Client-Side Validation
+        const form = document.getElementById('memberForm');
+        
+        // Student ID Validation
+        const memberIdInput = document.getElementById('{{ form.member_id.id_for_label }}');
+        if (memberIdInput && "{{ action }}" === "Add") {
+            memberIdInput.addEventListener('input', function(e) {
+                // Remove invalid characters
+                this.value = this.value.replace(/[^a-zA-Z0-9\-]/g, '');
+            });
+
+            memberIdInput.addEventListener('blur', function() {
+                const value = this.value.trim();
+                if (value && value.length < 3) {
+                    this.classList.add('error');
+                } else {
+                    this.classList.remove('error');
+                }
+            });
+        }
+
+        // Email Validation
+        const emailInput = document.getElementById('{{ form.email.id_for_label }}');
+        if (emailInput) {
+            emailInput.addEventListener('blur', function() {
+                const value = this.value.trim();
+                if (value) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        this.classList.add('error');
+                    } else {
+                        this.classList.remove('error');
+                    }
+                } else {
+                    this.classList.remove('error');
+                }
+            });
+        }
+
+        // Phone Number Validation
+        const phoneInput = document.getElementById('{{ form.contact_number.id_for_label }}');
+        if (phoneInput) {
+            phoneInput.addEventListener('blur', function() {
+                const value = this.value.trim();
+                if (value) {
+                    const cleaned = value.replace(/[\s\-\(\)]/g, '');
+                    // Philippine format: starts with 09 (11 digits) or +639 (13 digits)
+                    // Or international format: + followed by 10-15 digits
+                    const validFormats = [
+                        /^09\d{9}$/, // 09123456789
+                        /^\+639\d{9}$/, // +639123456789
+                        /^\+\d{10,15}$/ // +1234567890 (international)
+                    ];
+                    
+                    const isValid = validFormats.some(regex => regex.test(cleaned));
+                    if (!isValid) {
+                        this.classList.add('error');
+                    } else {
+                        this.classList.remove('error');
+                    }
+                } else {
+                    this.classList.remove('error');
+                }
+            });
+        }
+
+        // Form Submission
+        form.addEventListener('submit', function(e) {
+            const memberIdInput = document.getElementById('{{ form.member_id.id_for_label }}');
+            const firstNameInput = document.getElementById('{{ form.first_name.id_for_label }}');
+            const lastNameInput = document.getElementById('{{ form.last_name.id_for_label }}');
+            const sectionInput = document.getElementById('{{ form.section.id_for_label }}');
+
+            // Check required fields
+            if (!memberIdInput.value.trim() || !firstNameInput.value.trim() || 
+                !lastNameInput.value.trim() || !sectionInput.value) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Required Fields',
+                    text: 'Please fill in all required fields marked with *',
+                    confirmButtonColor: '#0A74DA'
+                });
+                
+                // Highlight empty required fields
+                [memberIdInput, firstNameInput, lastNameInput, sectionInput].forEach(input => {
+                    if (!input.value.trim()) {
+                        input.classList.add('error');
+                    }
+                });
+                return false;
+            }
+
+            // Disable submit button
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> Saving...';
+        });
+
+        // Django Messages
+        document.addEventListener("DOMContentLoaded", function () {
+            {% if messages %}
+                {% for message in messages %}
+                    let icon = '{{ message.tags }}';
+                    if (icon === 'error') icon = 'error';
+                    else if (icon === 'success') icon = 'success';
+                    else if (icon === 'warning') icon = 'warning';
+                    else icon = 'info';
+
+                    Swal.fire({
+                        icon: icon,
+                        text: '{{ message|escapejs }}',
+                        timer: 5000,
+                        showConfirmButton: true,
+                        confirmButtonColor: '#0A74DA',
+                        toast: false,
+                        position: 'center'
+                    });
+                {% endfor %}
+            {% endif %}
+
+            // Highlight fields with server-side errors
+            document.querySelectorAll('.errorlist').forEach(errorList => {
+                const input = errorList.previousElementSibling;
+                if (input && (input.classList.contains('form-control') || input.tagName === 'SELECT')) {
+                    input.classList.add('error');
+                }
+            });
+        });
+
+        // Remove error class on input
+        document.querySelectorAll('input, select, textarea').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('error');
+            });
+        });
+
+    </script>
+</body>
+</html>

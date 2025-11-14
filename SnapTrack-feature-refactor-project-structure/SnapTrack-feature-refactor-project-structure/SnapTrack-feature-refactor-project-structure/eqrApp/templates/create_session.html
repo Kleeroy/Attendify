@@ -1,0 +1,569 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Class Session - Attendify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ====== Blue–Green Gradient Background ====== */
+        body {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ====== Header ====== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-small {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 150, 130, 0.3);
+        }
+
+        .logo-small svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .header-title h1 {
+            color: #0A74DA;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .header-title p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .btn-back {
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: 2px solid #0A74DA;
+            background: white;
+            color: #0A74DA;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(10, 116, 218, 0.3);
+        }
+
+        /* ====== Main Container ====== */
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ====== Form Card ====== */
+        .form-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 150, 130, 0.2);
+            padding: 50px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-header h2 {
+            color: #0A74DA;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* ====== Form Styles ====== */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-group label .required {
+            color: #EF4444;
+            margin-left: 2px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 15px;
+            border: 2px solid #E5E7EB;
+            background-color: #F9FAFB;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0A74DA;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(10, 116, 218, 0.1);
+        }
+
+        .form-control:hover {
+            border-color: #00C78C;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230A74DA' d='M10.293 3.293L6 7.586 1.707 3.293A1 1 0 00.293 4.707l5 5a1 1 0 001.414 0l5-5a1 1 0 10-1.414-1.414z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            padding-right: 45px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #6B7280;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* ====== Error Messages ====== */
+        .error-message {
+            background: #FEE2E2;
+            border: 2px solid #EF4444;
+            color: #991B1B;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .field-error {
+            color: #EF4444;
+            font-size: 13px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .form-control.error {
+            border-color: #EF4444;
+            background-color: #FEE2E2;
+        }
+
+        /* ====== Buttons ====== */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid #F3F4F6;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cancel {
+            background: #F3F4F6;
+            color: #4B5563;
+        }
+
+        .btn-cancel:hover {
+            background: #E5E7EB;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0A74DA, #00C78C);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 200, 140, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0071C2, #00A87E);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 200, 140, 0.4);
+        }
+
+        /* ====== Responsive ====== */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .header-left {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .form-card {
+                padding: 30px 20px;
+                border-radius: 20px;
+            }
+
+            .form-header h2 {
+                font-size: 24px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ====== Loading State ====== */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="logo-small">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="header-title">
+                <h1>{{ page_title|default:"Create Class Session" }}</h1>
+                <p>Set up a new class session for attendance tracking</p>
+            </div>
+        </div>
+        <a href="{% url 'eqrApp:teacher_dashboard' %}" class="btn-back">
+            <span>←</span> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h2>📚 New Class Session</h2>
+                <p>Fill in the details to create a new session</p>
+            </div>
+
+            <!-- Display Form Errors -->
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Session Form -->
+            <form method="POST" id="sessionForm">
+                {% csrf_token %}
+
+                <!-- Subject -->
+                <div class="form-group">
+                    <label for="{{ form.subject.id_for_label }}">
+                        {{ form.subject.label }}
+                        {% if form.subject.field.required %}<span class="required">*</span>{% endif %}
+                    </label>
+                    {{ form.subject }}
+                    {% if form.subject.help_text %}
+                        <small class="help-text">{{ form.subject.help_text }}</small>
+                    {% endif %}
+                    {% if form.subject.errors %}
+                        <span class="field-error">{{ form.subject.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Section -->
+                <div class="form-group">
+                    <label for="{{ form.section.id_for_label }}">
+                        {{ form.section.label }}
+                        {% if form.section.field.required %}<span class="required">*</span>{% endif %}
+                    </label>
+                    {{ form.section }}
+                    {% if form.section.help_text %}
+                        <small class="help-text">{{ form.section.help_text }}</small>
+                    {% endif %}
+                    {% if form.section.errors %}
+                        <span class="field-error">{{ form.section.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Date -->
+                <div class="form-group">
+                    <label for="{{ form.date.id_for_label }}">
+                        {{ form.date.label }}
+                        {% if form.date.field.required %}<span class="required">*</span>{% endif %}
+                    </label>
+                    {{ form.date }}
+                    {% if form.date.help_text %}
+                        <small class="help-text">{{ form.date.help_text }}</small>
+                    {% endif %}
+                    {% if form.date.errors %}
+                        <span class="field-error">{{ form.date.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Time Row -->
+                <div class="form-row">
+                    <!-- Start Time -->
+                    <div class="form-group">
+                        <label for="{{ form.start_time.id_for_label }}">
+                            {{ form.start_time.label }}
+                        </label>
+                        {{ form.start_time }}
+                        {% if form.start_time.help_text %}
+                            <small class="help-text">{{ form.start_time.help_text }}</small>
+                        {% endif %}
+                        {% if form.start_time.errors %}
+                            <span class="field-error">{{ form.start_time.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- End Time -->
+                    <div class="form-group">
+                        <label for="{{ form.end_time.id_for_label }}">
+                            {{ form.end_time.label }}
+                        </label>
+                        {{ form.end_time }}
+                        {% if form.end_time.help_text %}
+                            <small class="help-text">{{ form.end_time.help_text }}</small>
+                        {% endif %}
+                        {% if form.end_time.errors %}
+                            <span class="field-error">{{ form.end_time.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}">
+                        {{ form.description.label }}
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.help_text %}
+                        <small class="help-text">{{ form.description.help_text }}</small>
+                    {% endif %}
+                    {% if form.description.errors %}
+                        <span class="field-error">{{ form.description.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{% url 'eqrApp:teacher_dashboard' %}" class="btn btn-cancel">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span id="btnText">Create Session</span>
+                        <span id="btnLoader" class="loading" style="display: none;"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Form submission handler with loading state
+        const form = document.getElementById('sessionForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+
+        form.addEventListener('submit', function(e) {
+            submitBtn.disabled = true;
+            btnText.textContent = 'Creating...';
+            btnLoader.style.display = 'inline-block';
+        });
+
+        // Show success message from Django messages
+        document.addEventListener("DOMContentLoaded", function() {
+            {% if messages %}
+                {% for message in messages %}
+                    Swal.fire({
+                        icon: '{{ message.tags }}',
+                        title: '{{ message.tags|title }}',
+                        text: '{{ message }}',
+                        timer: 3000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                {% endfor %}
+            {% endif %}
+        });
+
+        // Add error class to fields with errors
+        document.querySelectorAll('.field-error').forEach(error => {
+            const input = error.previousElementSibling;
+            if (input && input.classList.contains('form-control')) {
+                input.classList.add('error');
+            }
+        });
+
+        // Set today's date as default if date field is empty
+        const dateInput = document.querySelector('input[name="date"]');
+        if (dateInput && !dateInput.value) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        }
+    </script>
+</body>
+</html>
